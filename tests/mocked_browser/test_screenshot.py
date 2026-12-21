@@ -41,7 +41,7 @@ def test_browser_screenshot_error(mocked_browser, testdir):
 
 
 @pytest.mark.skipif(
-    'not config.pluginmanager.getplugin("xdist")',
+    'not config.pluginmanager.get_plugin("xdist")',
     reason="pytest-xdist is not installed",
 )
 def test_browser_screenshot_xdist(testdir):
