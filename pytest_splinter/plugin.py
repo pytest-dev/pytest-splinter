@@ -683,7 +683,7 @@ class SplinterXdistPlugin(object):
 
 def pytest_configure(config):
     """Register pytest-splinter's deferred plugin."""
-    if config.pluginmanager.getplugin("xdist"):
+    if config.pluginmanager.get_plugin("xdist"):
         screenshot_dir = os.path.abspath(config.option.splinter_screenshot_dir)
         config.pluginmanager.register(
             SplinterXdistPlugin(screenshot_dir=screenshot_dir)
