@@ -4,6 +4,7 @@ import time
 import socket
 
 import pytest
+from selenium.webdriver.chrome.service import Service as ChromeService
 
 from splinter.driver import DriverAPI
 from pytest_splinter.plugin import get_args
@@ -36,7 +37,9 @@ def test_restore_browser_connection(
 def test_executable():
     """Test argument construction for webdrivers."""
     arg1 = get_args(driver="chrome", executable="/tmp")
-    assert arg1["executable_path"] == "/tmp"
+    assert "executable_path" not in arg1
+    assert isinstance(arg1["service"], ChromeService)
+    assert arg1["service"].path == "/tmp"
 
 
 def assert_valid_html_screenshot_content(content):

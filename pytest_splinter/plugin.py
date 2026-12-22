@@ -23,6 +23,7 @@ from _pytest import junitxml
 from urllib3.exceptions import MaxRetryError
 
 from selenium.webdriver.support import wait
+from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.firefox.firefox_profile import FirefoxProfile
 from selenium.common.exceptions import WebDriverException
 
@@ -344,7 +345,7 @@ def get_args(
         ] = profile.encoded
     elif driver in ("chrome",):
         if executable:
-            kwargs["executable_path"] = executable
+            kwargs["service"] = ChromeService(executable_path=executable)
 
         if headless:
             kwargs["headless"] = headless

@@ -2,8 +2,11 @@
 import os.path
 import time
 import socket
+import warnings
 
+import mock
 import pytest
+from selenium.webdriver.chrome.service import Service as ChromeService
 
 from splinter.driver import DriverAPI
 from pytest_splinter.plugin import get_args
@@ -174,7 +177,39 @@ def test_current_window_is_main(browser, splinter_webdriver):
 def test_executable():
     """Test argument construction for webdrivers."""
     arg1 = get_args(driver="chrome", executable="/tmp")
-    assert arg1["executable_path"] == "/tmp"
+    assert "executable_path" not in arg1
+    assert isinstance(arg1["service"], ChromeService)
+    assert arg1["service"].path == "/tmp"
+
+
+def test_chrome_executable_browser_init(testdir):
+    """Test that --splinter-webdriver-executable passes Service to Chrome WebDriver."""
+    chromedriver = testdir.tmpdir.join("chromedriver")
+    chromedriver.write("")
+
+    with mock.patch(
+        "splinter.driver.webdriver.chrome.Chrome", autospec=True
+    ) as mocked_chrome:
+        mocked_chrome.return_value = mock.MagicMock(page_source="<html></html>")
+        with warnings.catch_warnings(record=True) as caught_warnings:
+            warnings.simplefilter("always", DeprecationWarning)
+            result = testdir.inline_runsource(
+                """
+def test_chrome_browser(browser):
+    assert browser.driver is not None
+""",
+                "--splinter-webdriver=chrome",
+                "--splinter-webdriver-executable={}".format(chromedriver),
+                "--splinter-session-scoped-browser=false",
+            )
+
+    result.assertoutcome(passed=1)
+    mocked_chrome.assert_called_once()
+    call_kwargs = mocked_chrome.call_args[1]
+    assert "executable_path" not in call_kwargs
+    assert isinstance(call_kwargs["service"], ChromeService)
+    assert call_kwargs["service"].path == os.path.abspath(str(chromedriver))
+    assert not any("executable_path" in str(w.message) for w in caught_warnings)
 
 
 def assert_valid_html_screenshot_content(content):
