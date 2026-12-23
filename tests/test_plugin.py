@@ -171,10 +171,18 @@ def test_current_window_is_main(browser, splinter_webdriver):
     assert browser.driver.current_window_is_main()
 
 
-def test_executable():
-    """Test argument construction for webdrivers."""
-    arg1 = get_args(driver="chrome", executable="/tmp")
-    assert arg1["executable_path"] == "/tmp"
+@pytest.mark.parametrize("driver", ["chrome", "edge", "firefox"])
+def test_executable(driver):
+    """Test that selenium starts the given webdriver executable."""
+    kwargs = get_args(driver=driver, executable="/path/to/driver")
+    assert kwargs["service"].path == "/path/to/driver"
+    assert "executable_path" not in kwargs
+
+
+@pytest.mark.parametrize("driver", ["chrome", "edge", "firefox"])
+def test_no_executable(driver):
+    """Test that selenium looks for the webdriver executable by default."""
+    assert "service" not in get_args(driver=driver)
 
 
 def assert_valid_html_screenshot_content(content):

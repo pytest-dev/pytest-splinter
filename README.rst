@@ -251,7 +251,7 @@ Command-line options
     directory.
 
 * `--splinter-webdriver-executable`
-    Filesystem path of the webdriver executable. Used by chrome driver.
+    Filesystem path of the webdriver executable. Used by the chrome, edge and firefox drivers.
     Defaults to the None in which case the shell PATH variable setting determines the location of the executable.
 
 * `--splinter-headless`
