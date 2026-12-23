@@ -33,10 +33,12 @@ def test_restore_browser_connection(
     browser.driver.command_executor._conn.request = raises
     browser.reload()
 
-def test_executable():
-    """Test argument construction for webdrivers."""
-    arg1 = get_args(driver="chrome", executable="/tmp")
-    assert arg1["executable_path"] == "/tmp"
+
+def test_executable_is_not_used_for_remote():
+    """Test that the remote end chooses its own webdriver executable."""
+    kwargs = get_args(driver="remote", executable="/path/to/driver", driver_kwargs={})
+    assert "service" not in kwargs
+    assert "executable_path" not in kwargs
 
 
 def assert_valid_html_screenshot_content(content):

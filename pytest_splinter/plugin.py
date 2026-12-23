@@ -23,6 +23,9 @@ from _pytest import junitxml
 from urllib3.exceptions import MaxRetryError
 
 from selenium.webdriver.support import wait
+from selenium.webdriver.chrome.service import Service as ChromeService
+from selenium.webdriver.edge.service import Service as EdgeService
+from selenium.webdriver.firefox.service import Service as FirefoxService
 from selenium.webdriver.firefox.firefox_profile import FirefoxProfile
 from selenium.common.exceptions import WebDriverException
 
@@ -290,6 +293,13 @@ def splinter_browser_class(request):
     return Browser
 
 
+DRIVER_SERVICES = {
+    "chrome": ChromeService,
+    "edge": EdgeService,
+    "firefox": FirefoxService,
+}
+
+
 def get_args(
     driver=None,
     download_dir=None,
@@ -343,11 +353,11 @@ def get_args(
             "profile"
         ] = profile.encoded
     elif driver in ("chrome",):
-        if executable:
-            kwargs["executable_path"] = executable
-
         if headless:
             kwargs["headless"] = headless
+
+    if executable and driver in DRIVER_SERVICES:
+        kwargs["service"] = DRIVER_SERVICES[driver](executable_path=executable)
 
     if driver_kwargs:
         kwargs.update(driver_kwargs)

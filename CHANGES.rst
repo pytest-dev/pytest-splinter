@@ -1,6 +1,12 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+- Fix ``--splinter-webdriver-executable`` with selenium 4.10 and newer, and use it for edge and firefox too
+
+
 3.3.2
 ------
 

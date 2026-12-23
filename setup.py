@@ -33,7 +33,7 @@ setup(
     install_requires=[
         'setuptools',
         'splinter>=0.13.0',
-        'selenium',
+        'selenium>=4',
         'pytest>=3.0.0',
         'urllib3',
     ],
